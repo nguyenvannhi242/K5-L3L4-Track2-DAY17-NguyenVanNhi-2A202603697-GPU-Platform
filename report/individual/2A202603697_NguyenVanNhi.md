@@ -23,7 +23,7 @@
 - **Baseline và profile** · [Benchmark baseline](../../results/s1/bench_baseline.json) · [Profile summary baseline](../../results/s1/profile_baseline_summary.json)
 - **Các lượt thử** · [AMP](../../results/s1/bench_amp.json) · [Hai worker](../../results/s1/bench_workers2.json) · [Inference batch 64](../../results/s1/bench_infer64.json)
 - **Tag đã export** · `infer64`. [Kết quả S1](../../results/s1.json)
-- **TỰ VIẾT** `submission/s1/STACK.md` và `submission/s1/OPTIMISE.md`, rồi chuyển hai đường dẫn này thành link. Mô tả stack GPU, giải thích nút thắt quan sát được trước khi sửa, đối chiếu từng lượt thử và giải thích vì sao một lượt không cải thiện hiệu năng.
+- **TỰ VIẾT** · Hoàn thiện phần giải thích stack, nút thắt và kết quả từng lượt tại những mục đã đánh dấu. [STACK.md](../../submission/s1/STACK.md) · [OPTIMISE.md](../../submission/s1/OPTIMISE.md)
 
 ### S2 — Cụm worker
 
@@ -31,7 +31,7 @@
 - **Spawn và executor** · [Mã demo spawn](../../lab/s2/demo_spawn.py) · [Mã executor](../../lab/s2/executors.py)
 - **Matrix, scaling và shard** · [Matrix 8 worker](../../results/s2/matrix.json) · [Scaling W1](../../results/s2/scale_w1_processes.json) · [Shard 4 process](../../results/s2/shard.json)
 - **Autoscale** · [Mô phỏng CPU](../../results/s2/autoscale_cpu_sim.json) · [Mô phỏng Queue](../../results/s2/autoscale_queue_sim.json) · [Kết quả S2 đã export](../../results/s2.json)
-- **TỰ VIẾT** `submission/s2/FINDINGS.md`, rồi chuyển đường dẫn này thành link. So dự đoán với phép đo, giải thích các ô lệch, diễn giải hệ số `s` của Amdahl và so hai policy theo p95 wait, worker-seconds và chi phí.
+- **TỰ VIẾT** · Hoàn thiện phần giải thích dự đoán lệch, hệ số Amdahl và so sánh hai policy tại những mục đã đánh dấu. [FINDINGS.md](../../submission/s2/FINDINGS.md)
 
 ### S3 — Thiết kế scale
 
