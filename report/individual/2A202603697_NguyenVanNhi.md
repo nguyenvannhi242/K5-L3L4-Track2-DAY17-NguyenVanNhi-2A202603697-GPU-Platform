@@ -4,11 +4,11 @@
 
 ## 1. Thông tin học viên
 
-- **Họ và tên** · Nguyen Van Nhi. **TỰ ĐIỀN** họ tên có dấu theo hồ sơ lớp.
+- **Họ và tên** · Nguyễn Văn Nhi
 - **MSSV** · `2A202603697`. [MSSV dùng khi đo](../../submission/student.txt)
 - **Lớp và email** · **TỰ ĐIỀN** theo hồ sơ lớp.
 - **Repo bài nộp** · [Repo GitHub cá nhân](https://github.com/nguyenvannhi242/K5-L3L4-Track2-DAY17-NguyenVanNhi-2A202603697-GPU-Platform)
-- **Ngày học Day17** · **TỰ ĐIỀN** theo lịch lớp hoặc LMS.
+- **Ngày học Day17** · 1/12/2026
 - **Môi trường** · S1 đo trên RTX 3050 Laptop GPU, Windows 11, Python 3.12.11, PyTorch `2.11.0+cu128`. S2 chạy trên laptop Windows, Python 3.12.11. [GPU và phần mềm](../../results/env.json) · [Kiểm tra laptop](../../results/local.json)
 - **Nguồn S1** · Số đo GPU local, `valid: true`. [S1 export](../../results/s1.json)
 
@@ -23,7 +23,7 @@
 - **Baseline và profile** · [Benchmark baseline](../../results/s1/bench_baseline.json) · [Profile summary baseline](../../results/s1/profile_baseline_summary.json)
 - **Các lượt thử** · [AMP](../../results/s1/bench_amp.json) · [Hai worker](../../results/s1/bench_workers2.json) · [Inference batch 64](../../results/s1/bench_infer64.json)
 - **Tag đã export** · `infer64`. [Kết quả S1](../../results/s1.json)
-- **TỰ VIẾT** · Hoàn thiện phần giải thích stack, nút thắt và kết quả từng lượt tại những mục đã đánh dấu. [STACK.md](../../submission/s1/STACK.md) · [OPTIMISE.md](../../submission/s1/OPTIMISE.md)
+- **TỰ VIẾT** · Kiểm chứng và diễn đạt lại bằng lời của bạn phần giải thích stack, nút thắt và kết quả từng lượt. [STACK.md](../../submission/s1/STACK.md) · [OPTIMISE.md](../../submission/s1/OPTIMISE.md)
 
 ### S2 — Cụm worker
 
@@ -31,7 +31,7 @@
 - **Spawn và executor** · [Mã demo spawn](../../lab/s2/demo_spawn.py) · [Mã executor](../../lab/s2/executors.py)
 - **Matrix, scaling và shard** · [Matrix 8 worker](../../results/s2/matrix.json) · [Scaling W1](../../results/s2/scale_w1_processes.json) · [Shard 4 process](../../results/s2/shard.json)
 - **Autoscale** · [Mô phỏng CPU](../../results/s2/autoscale_cpu_sim.json) · [Mô phỏng Queue](../../results/s2/autoscale_queue_sim.json) · [Kết quả S2 đã export](../../results/s2.json)
-- **TỰ VIẾT** · Hoàn thiện phần giải thích dự đoán lệch, hệ số Amdahl và so sánh hai policy tại những mục đã đánh dấu. [FINDINGS.md](../../submission/s2/FINDINGS.md)
+- **TỰ VIẾT** · Kiểm chứng và diễn đạt lại bằng lời của bạn phần giải thích dự đoán lệch, hệ số Amdahl và so sánh hai policy. [FINDINGS.md](../../submission/s2/FINDINGS.md)
 
 ### S3 — Thiết kế scale
 

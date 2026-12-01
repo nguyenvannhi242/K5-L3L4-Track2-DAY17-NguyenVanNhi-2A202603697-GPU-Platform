@@ -1,5 +1,7 @@
 # S1 · Các lượt tối ưu pipeline
 
+> Bản nháp phân tích để học viên tự kiểm chứng và diễn đạt lại trước khi nộp.
+
 ## Profile trước khi sửa
 
 | Phần của bước train | Trung vị |
@@ -9,7 +11,7 @@
 
 [Profile summary baseline](../../results/s1/profile_baseline_summary.json)
 
-**TỰ VIẾT** · Ghi nút thắt bạn chẩn đoán từ profile trước khi thay đổi pipeline. Phân biệt thời gian chờ batch với đoạn truyền và xử lý batch. Giải thích số liệu nào khiến bạn chọn thử thay đổi đầu tiên.
+Thời gian sau khi lấy được batch chiếm khoảng **80% tổng hai trung vị**. Khoảng 31,309 ms gồm truyền dữ liệu, forward, backward, cập nhật optimizer và đồng bộ. Trong trace 35 bước, bản sao CPU → GPU được ghi nhận trung bình khoảng **0,12 ms/bước**, còn convolution backward chiếm **37,7% thời gian CUDA tự thân**. Vì vậy, thử nghiệm đầu tiên nhắm vào phần tính toán train FP32 bằng AMP. Thời gian chờ batch **7,757 ms** cũng đáng kể và là cơ sở để thử thay số worker riêng sau đó. [Vòng đo của profiler](../../lab/s1/bench.py)
 
 ## Kết quả từng lượt
 
@@ -24,8 +26,8 @@ Tất cả lượt đo trên RTX 3050 Laptop GPU với batch train 16. Cột los
 
 ## Diễn giải từng thử nghiệm
 
-- **`amp` · TỰ VIẾT** · Nêu nút thắt bạn muốn cải thiện, cách bật AMP, thay đổi throughput train và loss, rồi giải thích lý do khả dĩ và cách kiểm chứng. Dùng lượt này hoặc `workers2` để giải thích một thay đổi không giúp hiệu năng.
-- **`workers2` · TỰ VIẾT** · Nêu vì sao bạn thử thêm worker. So throughput train, throughput inference và cold start với baseline. Phân biệt điều benchmark cho thấy với giả thuyết về chi phí khởi tạo worker trên Windows.
-- **`infer64` · TỰ VIẾT** · Giải thích đánh đổi giữa throughput và p95 mỗi batch. Nêu lý do chọn tag này cho S2/S3 và giới hạn khi áp dụng số đo batch 64 vào dịch vụ có hàng đợi và thời gian gom batch.
+- **`amp`** · Bật autocast FP16 và `GradScaler` trong vòng train, giữ batch 16 và 0 worker. Throughput train giảm từ **667,08 xuống 631,68 ảnh/s (−5,31%)**. Loss 20% bước cuối giảm từ **1,8753 xuống 1,8477**. Đây là lượt thử không giúp throughput train. Một giả thuyết là công tính toán tiết kiệm được ở batch 16 chưa bù chi phí chuyển kiểu và cập nhật `GradScaler`. Cần đo lặp và profile chính vòng train AMP để kiểm chứng. Lượt này chỉ bật AMP trong train, nên chênh lệch throughput inference chưa chứng minh lợi ích của AMP cho inference.
+- **`workers2`** · Đưa train về FP32, rồi dùng 2 worker để thử giảm thời gian chờ nạp batch. Throughput train giảm từ **667,08 xuống 454,31 ảnh/s (−31,90%)** và inference từ **1.744,07 xuống 181,03 ảnh/s (−89,62%)**. Cold start tăng từ **0,20 lên 9,88 s**. Chi phí tạo process theo `spawn` và chuẩn bị dữ liệu trên Windows là giả thuyết phù hợp với mức tăng cold start. Có thể kiểm tra bằng phép đo riêng thời gian tạo iterator và thời gian lấy batch đầu tiên.
+- **`infer64`** · Đặt lại 0 worker, giữ train FP32 với batch 16, rồi tăng batch inference từ 16 lên 64. Throughput inference tăng từ **1.744,07 lên 2.771,12 ảnh/s (+58,89%)**. p95 theo batch tăng từ **6,80 lên 7,75 ms**, cold start từ **199,70 lên 219,12 ms** và agreement vẫn **100%**. Chọn `infer64` để xuất vì đây là lượt có throughput inference cao nhất và đạt kiểm tra agreement. S2 dùng cold start của lượt này. S3 dùng throughput và cold start làm mốc, rồi tính riêng thời gian đợi gom batch và hàng đợi của dịch vụ.
 
 [Pipeline hiện tại](../../lab/s1/pipeline.py) · [Kết quả S1 xuất từ `infer64`](../../results/s1.json)
