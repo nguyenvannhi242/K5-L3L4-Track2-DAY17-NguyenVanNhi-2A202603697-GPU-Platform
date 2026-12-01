@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: logix-vn-model-repository
+spec:
+  # The cluster needs a storage class that can mount this repository on multiple nodes.
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi

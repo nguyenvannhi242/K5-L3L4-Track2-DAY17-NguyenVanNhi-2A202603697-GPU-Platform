@@ -1,0 +1,51 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: gpu-inference
+  annotations:
+    serving.kserve.io/deploymentMode: "Standard"
+    # Use the sized replica count until a queue-depth autoscaler is connected.
+    serving.kserve.io/autoscalerClass: "none"
+spec:
+  predictor:
+    minReplicas: 1
+    containers:
+      - name: kserve-container
+        image: nvcr.io/nvidia/tritonserver:25.02-py3
+        command: [tritonserver]
+        args:
+          - --model-repository=/models
+          - --http-port=8080
+          - --allow-grpc=false
+          - --disable-auto-complete-config
+        ports:
+          - name: http
+            containerPort: 8080
+        resources:
+          requests:
+            nvidia.com/gpu: 1
+          limits:
+            nvidia.com/gpu: 1
+        startupProbe:
+          httpGet:
+            path: /v2/models/parcel_classifier/ready
+            port: 8080
+          periodSeconds: 2
+          failureThreshold: 60
+        readinessProbe:
+          httpGet:
+            path: /v2/models/parcel_classifier/ready
+            port: 8080
+          periodSeconds: 2
+          failureThreshold: 1
+        volumeMounts:
+          - name: model-repository
+            mountPath: /models
+            readOnly: true
+    volumes:
+      - name: model-repository
+        # Populate parcel_classifier/1/model.onnx and parcel_classifier/config.pbtxt.
+        # Configure KIND_GPU and a dynamic batching delay of 20000 microseconds there.
+        persistentVolumeClaim:
+          claimName: logix-vn-model-repository
+          readOnly: true
