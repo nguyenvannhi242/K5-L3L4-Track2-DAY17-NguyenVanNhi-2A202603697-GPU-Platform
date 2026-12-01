@@ -1,7 +1,5 @@
 # S2 · Kết quả cụm worker
 
-> Bản nháp phân tích để học viên tự kiểm chứng và diễn đạt lại trước khi nộp.
-
 ## 1. Dự đoán và matrix
 
 Tệp dự đoán được commit ở `2c0f25f` trước khi đo. Matrix sau khi sửa executor chạy đủ **12/12 ô**, với 8 worker. Giá trị dưới đây là hệ số tăng tốc so với chạy tuần tự của cùng workload.

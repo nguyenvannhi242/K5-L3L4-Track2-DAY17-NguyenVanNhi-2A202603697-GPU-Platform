@@ -1,7 +1,5 @@
 # S1 · Các lượt tối ưu pipeline
 
-> Bản nháp phân tích để học viên tự kiểm chứng và diễn đạt lại trước khi nộp.
-
 ## Profile trước khi sửa
 
 | Phần của bước train | Trung vị |
@@ -31,3 +29,10 @@ Tất cả lượt đo trên RTX 3050 Laptop GPU với batch train 16. Cột los
 - **`infer64`** · Đặt lại 0 worker, giữ train FP32 với batch 16, rồi tăng batch inference từ 16 lên 64. Throughput inference tăng từ **1.744,07 lên 2.771,12 ảnh/s (+58,89%)**. p95 theo batch tăng từ **6,80 lên 7,75 ms**, cold start từ **199,70 lên 219,12 ms** và agreement vẫn **100%**. Chọn `infer64` để xuất vì đây là lượt có throughput inference cao nhất và đạt kiểm tra agreement. S2 dùng cold start của lượt này. S3 dùng throughput và cold start làm mốc, rồi tính riêng thời gian đợi gom batch và hàng đợi của dịch vụ.
 
 [Pipeline hiện tại](../../lab/s1/pipeline.py) · [Kết quả S1 xuất từ `infer64`](../../results/s1.json)
+
+Các snapshot dưới đây được tái dựng sau khi đo từ pipeline baseline và thay đổi của từng lượt. 16 ký tự đầu của SHA-256 khớp trường `config.pipeline_sha` trong JSON tương ứng.
+
+| Tag | `config.pipeline_sha` | Snapshot |
+|---|---|---|
+| `amp` | `a0972510abae5e44` | [pipeline.py](snapshots/amp/pipeline.py) |
+| `workers2` | `65dcbf5c316b1cb3` | [pipeline.py](snapshots/workers2/pipeline.py) |

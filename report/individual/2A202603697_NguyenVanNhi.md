@@ -1,7 +1,5 @@
 # Báo cáo cá nhân · Lab 17
 
-> Bản nháp để học viên kiểm chứng và diễn đạt lại trước khi nộp.
-
 ## 1. Thông tin học viên
 
 - **Họ và tên** · Nguyễn Văn Nhi
