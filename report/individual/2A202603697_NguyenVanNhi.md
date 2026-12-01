@@ -6,10 +6,10 @@
 
 - **Họ và tên** · Nguyễn Văn Nhi
 - **MSSV** · `2A202603697`. [MSSV dùng khi đo](../../submission/student.txt)
-- **Lớp** ·
-- **Email** ·
+- **Lớp** ·L3 - Track 2
+- **Email** ·nguyenvannhi224@gmail.com
 - **Repo bài nộp** · [Repo GitHub cá nhân](https://github.com/nguyenvannhi242/K5-L3L4-Track2-DAY17-NguyenVanNhi-2A202603697-GPU-Platform)
-- **Ngày học Day17** ·
+- **Ngày học Day17** ·01/12/2026
 - **Môi trường** · S1 đo trên RTX 3050 Laptop GPU, Windows 11, Python 3.12.11, PyTorch `2.11.0+cu128`. S2 chạy trên laptop Windows, Python 3.12.11. [GPU và phần mềm](../../results/env.json) · [Kiểm tra laptop](../../results/local.json)
 - **Nguồn S1** · Số đo GPU local, `valid: true`. [S1 export](../../results/s1.json)
 
