@@ -50,15 +50,29 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """Plan capacity to serve estimated arrivals and drain the backlog."""
+    current = obs.ready + obs.starting
+    previous_t, previous_waiting = mem.get("last_queue", (obs.t - DECIDE_EVERY, 0))
+    mem["last_queue"] = (obs.t, obs.waiting)
+    elapsed = max(1.0, obs.t - previous_t)
+    arrival_rate = max(0.0, obs.running + (obs.waiting - previous_waiting) / elapsed)
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
-    """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    # Only ready workers provide capacity now. Approximate the workers already
+    # starting as becoming available halfway through the new workers' startup.
+    startup_capacity = (obs.ready + obs.starting / 2) * obs.capacity
+    backlog_at_ready = max(0.0, obs.waiting + (arrival_rate - startup_capacity) * obs.cold_s)
+    drain_s = max(DECIDE_EVERY, obs.cold_s)
+    desired = math.ceil((arrival_rate + backlog_at_ready / drain_s) / obs.capacity)
+    desired = max(MIN_WORKERS, min(MAX_WORKERS, desired))
+
+    if desired >= current or obs.waiting:
+        mem.pop("underloaded_since", None)
+        return max(current, desired)
+
+    underloaded_since = mem.setdefault("underloaded_since", obs.t)
+    if obs.t - underloaded_since < max(2 * DECIDE_EVERY, obs.cold_s / 2):
+        return current
+    return desired
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}

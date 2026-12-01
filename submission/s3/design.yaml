@@ -1,0 +1,62 @@
+# Section 3 · machine-readable half of your design. The checker recomputes every number here.
+# Your DESIGN file (Markdown, PDF, slides, a drawn diagram — your choice) explains WHY.
+app:
+  name: "LogiX-VN"
+  one_line: "Các trạm phân loại gửi ảnh kiện hàng để nhận nhãn dùng khi điều hướng kiện."
+load:
+  peak_rps: 500
+  peak_to_avg: 3
+  slo_p95_ms: 100
+  assumption_why: >-
+    Giả định 100 trạm đều gửi 5 ảnh/s ở giờ cao điểm, mỗi request chứa một ảnh
+    và đi qua cả hai tầng. Tạm dùng tỷ lệ đỉnh/trung bình 3 và mục tiêu đầu cuối
+    p95 100 ms để sizing. Đối chiếu tải và tỷ lệ với log trạm khi có dữ liệu.
+tiers:
+  - name: gateway-preprocess
+    kind: Deployment
+    bound: io
+    load_share: 1.0
+    # Ước lượng 50 request/s khi có 4 lượt IO đồng thời. Mốc lý tưởng từ W3 là 15,85 × 4.
+    per_replica_rps: 50
+    target_util: 0.7
+    replicas_peak: 15
+    replicas_min: 2
+    latency_s: 0.063 # Mốc trung bình của một lượt IO tuần tự ở W3.
+    in_flight: 31.5
+    cold_start_s: 5 # Giả định triển khai. 500 × 5 = 2.500 ảnh đến trong thời gian này.
+    scale_signal: queue_depth
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: gpu-inference
+    kind: InferenceService
+    bound: gpu
+    load_share: 1.0
+    # Giả định 50% mốc S1 đã làm tròn. Với 500 ảnh/s, 20 ms gom được khoảng 10 ảnh.
+    per_replica_rps: 1385.5
+    target_util: 0.7
+    replicas_peak: 1
+    replicas_min: 1
+    # Dùng mức chờ gom batch tối đa 20 ms cộng 10 ms suy luận giả định để tính bảo thủ.
+    latency_s: 0.030
+    in_flight: 15
+    cold_start_s: 2 # Giả định triển khai. 500 × 2 = 1.000 ảnh đến trong thời gian này.
+    scale_signal: queue_depth
+    gpu: {type: "NVIDIA GeForce RTX 3050 Laptop GPU", per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1: {X_gpu_img_s: 2771.1170899493077, T_cold_s: 0.21911770000042452}
+  from_s2: {queue_policy_p95_wait_s: 1, cpu_policy_p95_wait_s: 114}
+cost:
+  gpu_hour_usd: 0.50 # Đơn giá giả định, dùng để ước lượng phần GPU.
+  gpu_hours_per_day_min: 24 # Một GPU luôn Ready.
+  gpu_hours_per_day_peak: 24 # Một GPU ở tải đỉnh cơ sở nếu duy trì cả ngày.
+  # 12 USD/ngày chia cho 14,4 triệu request/ngày (500/3 × 86400), quy về 1.000 request.
+  usd_per_1k_requests: 0.0008333333333333334
+failure_modes:
+  - what: "Camera tại một trạm gửi ảnh JPEG hỏng hoặc sai kích thước."
+    detect: "Theo dõi tỷ lệ từ chối và lỗi decode theo mã trạm."
+    respond: "Từ chối ảnh lỗi ngay tại gateway, yêu cầu chụp lại và cảnh báo trạm nếu lỗi kéo dài."
+  - what: "Nhiều trạm gửi ảnh cùng lúc khiến hàng đợi inference vượt ngân sách độ trễ."
+    detect: "Theo dõi tuổi của ảnh cũ nhất, độ sâu hàng đợi và p95 đầu cuối."
+    respond: "Tăng replica theo hàng đợi, giới hạn request dồn từ từng trạm và chuyển kiện quá hạn sang làn kiểm tra tay."
+  - what: "GPU hết VRAM hoặc model mới lỗi khi tải, làm replica không phục vụ được."
+    detect: "Theo dõi lỗi CUDA OOM, lỗi tải model và số replica Ready."
+    respond: "Chỉ đưa replica đã tải model vào phục vụ, giảm batch khi thiếu VRAM và quay lại phiên bản model đã chạy ổn định nếu bản mới lỗi."
